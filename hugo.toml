@@ -1,0 +1,100 @@
+baseURL = "https://dsu-digital-sound-design.github.io/s-27-csc-374-interdisciplinary-coding/"
+languageCode = "en-us"
+title = "Interdisciplinary Coding"
+enableRobotsTXT = true
+disableKinds = ["taxonomy", "term"]
+
+# Console only. This class runs on discussion and project pages, so
+# reveal-hugo is not installed and no page sets `outputs`.
+theme = ["t-console-theme"]
+
+[params]
+  accent = "#ff9d5c"
+  description = "A student-led project course in applying code to your own field, with a new topic and a student discussion leader each week."
+
+  [params.course]
+    code = "CSC 374"
+    title = "Interdisciplinary Coding"
+    term = "Spring 2027"
+    meeting = "one meeting a week, time chosen in week 1"
+    instructor = "Tate Carson"
+    final = "Finals week, May 3 to 7. We arrange the time together."
+
+  [params.schedule]
+    start = "2027-01-11"
+    filterPlaceholder = 'Filter by keyword, such as "leader" or "due"'
+
+    # Replaces the theme's default tags, so every tag in use is listed here.
+    [[params.schedule.tags]]
+      id = "topic"
+      label = "Topics"
+      color = "#6ec1ff"
+    [[params.schedule.tags]]
+      id = "leader"
+      label = "Leaders"
+      color = "#ff9d5c"
+    [[params.schedule.tags]]
+      id = "project"
+      label = "Projects"
+      color = "#b6ff5c"
+    [[params.schedule.tags]]
+      id = "due"
+      label = "Due"
+      color = "#ff7a9c"
+    [[params.schedule.tags]]
+      id = "off"
+      label = "No class"
+      color = "#7d8a7a"
+      skip = true
+
+  [[params.facts]]
+    key = "Section"
+    value = "D01, CRN 22012, 3 credits"
+  [[params.facts]]
+    key = "Dates"
+    value = "January 11 to May 7, 2027"
+  [[params.facts]]
+    key = "Meets"
+    value = "Once a week. We choose the time in week 1."
+  [[params.facts]]
+    key = "Room"
+    value = "See D2L"
+  [[params.facts]]
+    key = "Instructor"
+    value = "Tate Carson"
+  [[params.facts]]
+    key = "Prerequisite"
+    value = "CSC 274, Creative Coding"
+  [[params.facts]]
+    key = "Cost"
+    value = "No textbook required"
+
+[[menus.main]]
+  name = "schedule"
+  pageRef = "/schedule"
+  weight = 10
+[[menus.main]]
+  name = "topics"
+  pageRef = "/topics"
+  weight = 20
+[[menus.main]]
+  name = "leading"
+  pageRef = "/leading"
+  weight = 30
+[[menus.main]]
+  name = "projects"
+  pageRef = "/projects"
+  weight = 40
+[[menus.main]]
+  name = "syllabus"
+  pageRef = "/syllabus"
+  weight = 50
+[[menus.main]]
+  name = "resources"
+  pageRef = "/resources"
+  weight = 60
+
+[markup.tableOfContents]
+  ordered = false
+  startLevel = 1
+  endLevel = 2
