@@ -1,0 +1,7 @@
+{{- /* Same as the theme's link hook, with the trailing newline trimmed. That
+       newline shows up as a space between a link and the punctuation after it. */ -}}
+<a href="{{ partial "rel.html" .Destination }}"
+  {{- with .Title }} title="{{ . }}"{{ end }}
+  {{- if or (hasPrefix .Destination "http://") (hasPrefix .Destination "https://") }} rel="noopener"{{ end -}}
+>{{ .Text }}</a>
+{{- /**/ -}}

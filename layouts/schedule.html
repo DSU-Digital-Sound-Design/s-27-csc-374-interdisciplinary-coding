@@ -1,0 +1,103 @@
+{{ define "main" }}
+{{- /* Copy of the theme's schedule layout with one difference: this course has
+       no fixed meeting day. Each week is written under its Monday in
+       content/schedule.md, so Mondays are labelled "Week of 1/11" rather than
+       "Mon 1/11", and each week runs Monday to Sunday when "THIS WEEK" is worked
+       out, whatever its last dated entry. */ -}}
+{{- $weekEnd := newScratch -}}
+{{- $c := partialCached "schedule-ctx.html" . -}}
+{{- $course := site.Params.course | default dict -}}
+{{- $tags := slice (dict "id" "all" "label" "All") | append (partialCached "schedule-tags.html" .) -}}
+<div class="wrap" data-schedule data-total="{{ $c.total }}">
+
+  <div class="sched__bar">
+    <h1 class="page-title">{{ .Title }}</h1>
+    <div class="spacer"></div>
+    <label class="visually-hidden" for="sched-q">Filter the schedule</label>
+    <input class="field" id="sched-q" type="search" autocomplete="off"
+           placeholder="{{ site.Params.schedule.filterPlaceholder | default "filter — try &#34;reaper&#34; or &#34;due&#34;" }}">
+  </div>
+
+  {{ with $c.intro }}
+  <div class="prose" style="margin:-8px 0 22px; max-width:66ch">{{ $.RenderString . }}</div>
+  {{ end }}
+
+  <div class="chips" role="group" aria-label="Filter by kind">
+    {{ range $tags }}
+    <button class="chip" type="button" data-tag="{{ .id }}" aria-pressed="{{ if eq .id "all" }}true{{ else }}false{{ end }}">
+      {{ .label }} <span>{{ if eq .id "all" }}{{ $c.total }}{{ else }}{{ index $c.counts .id }}{{ end }}</span>
+    </button>
+    {{ end }}
+  </div>
+
+  <div class="notice" id="sched-notice" hidden>
+    <span class="notice__text" id="sched-notice-text"></span>
+    <span class="notice__spacer"></span>
+    <button class="notice__btn" type="button" id="sched-clear">clear</button>
+  </div>
+
+  <p class="resultline" id="sched-result" aria-live="polite">
+    {{ $c.total }} items across {{ len $c.weeks }} weeks · click a week to expand
+  </p>
+
+  {{ range $c.weeks }}
+  {{- $end := ((time.AsTime .start "UTC").AddDate 0 0 6).Format "2006-01-02" -}}
+  {{- $isNow := false -}}
+  {{- if and (not ($weekEnd.Get "found")) (le $c.today $end) }}{{ $isNow = true }}{{ $weekEnd.Set "found" true }}{{ end }}
+  <section class="week{{ if $isNow }} is-current{{ end }}"
+           id="week-{{ .nn }}"
+           data-week="{{ .n }}" data-start="{{ .start }}" data-end="{{ $end }}">
+    <button class="week__head" type="button" aria-expanded="true" aria-controls="week-body-{{ .nn }}">
+      <span class="week__n">WEEK {{ .nn }}</span>
+      <span class="week__summary">{{ .summary }}</span>
+      <span class="badge week__now">THIS WEEK</span>
+      <span class="week__caret" aria-hidden="true"></span>
+    </button>
+    <div class="week__body" id="week-body-{{ .nn }}">
+      {{ range .days }}
+      {{- $isWeek := eq .label "Mon" -}}
+      <div class="day{{ if and .isToday (not $isWeek) }} is-today{{ end }}"{{ if not $isWeek }} data-iso="{{ .iso }}"{{ end }}>
+        <div class="day__when">
+          {{ if $isWeek }}Week of {{ .short }}{{ else }}{{ .label }} {{ .short }}{{ end }}
+          <div class="day__today">TODAY</div>
+        </div>
+        <div class="day__items">
+          {{- /* A `### homework` line in the day splits it: whatever follows the
+                 marker renders below the divider, in the order it was written.
+
+                 Separately, a deadline named in an item ("due Wed 9/16", "for
+                 Monday", "before Friday") is set in a chip so the date is easy
+                 to spot. That is presentation only and decides nothing. */ -}}
+          {{- $dueRE := `(?i)\b(due|for|before|by)\s+((?:mon|tues?|wed(?:nes)?|thur?s?|fri|sat|sun)(?:day)?(?:\s+\d{1,2}/\d{1,2})?|\d{1,2}/\d{1,2}|today|class)\b` -}}
+          {{- $mark := `<span class="item__due">$1 $2</span>` -}}
+          {{- range .items -}}
+            {{- if .split -}}
+          <div class="day__split"><span>homework</span></div>
+            {{- else -}}
+          <div class="item"{{ with .tag }} data-tag="{{ . }}"{{ end }}>
+            <span class="item__tag"{{ with .tag }} data-tag="{{ . }}"{{ end }}>{{ .label }}</span>
+            <span class="item__body">
+              <span class="item__text">{{ replaceRE $dueRE $mark (string .text) | safeHTML }}</span>
+              {{ with .notes }}
+              <ul class="item__notes">
+                {{ range . }}<li>{{ replaceRE $dueRE $mark (string .) | safeHTML }}</li>{{ end }}
+              </ul>
+              {{ end }}
+            </span>
+          </div>
+            {{- end -}}
+          {{- end }}
+        </div>
+      </div>
+      {{ end }}
+    </div>
+  </section>
+  {{ end }}
+
+  <p class="empty" id="sched-empty" hidden>Nothing matches that filter.</p>
+
+  {{ with $course.final }}
+  <p class="sched__final">Final presentations: {{ . }}</p>
+  {{ end }}
+</div>
+{{ end }}
